@@ -2,13 +2,15 @@
 
 import { useId } from "react";
 import { ChevronDown } from "lucide-react";
+import { isLocaleLocked } from "@/lib/i18n/forced-locale";
 import { locales, supportedLocales } from "@/lib/i18n/locales";
 import { resolveLocale } from "@/lib/i18n/utils";
 import { useLanguage } from "./language-provider";
 
 export function LanguageSelector({ variant = "field" }: { variant?: "field" | "text" }) {
 	const id = useId();
-	const { locale, setLocale, t } = useLanguage();
+	const { locale, localeLocked, setLocale, t } = useLanguage();
+	if (isLocaleLocked() || localeLocked) return null;
 	const options = supportedLocales.map((value) => (
 		<option key={value} value={value} lang={value}>{locales[value].label}</option>
 	));

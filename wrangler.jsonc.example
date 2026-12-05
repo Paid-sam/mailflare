@@ -3,6 +3,9 @@
 	"name": "mailflare",
 	"main": "./worker.ts",
 	"compatibility_date": "2026-05-20",
+	// Keep this lock for installs that want one language: a supported locale (e.g. es) forces
+	// the whole UI, including mail, and hides every language selector. Omit for official behavior.
+	// "vars": { "FORCE_LOCALE": "es", "NEXT_PUBLIC_FORCE_LOCALE": "es" },
 	"compatibility_flags": [
 		"nodejs_compat",
 		"global_fetch_strictly_public"

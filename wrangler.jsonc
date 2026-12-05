@@ -4,6 +4,10 @@
 	"main": "./worker.ts",
 	"compatibility_date": "2026-05-20",
 	"keep_vars": true,
+	"vars": {
+		"FORCE_LOCALE": "es",
+		"NEXT_PUBLIC_FORCE_LOCALE": "es",
+	},
 	"compatibility_flags": [
 		"nodejs_compat",
 		"global_fetch_strictly_public"

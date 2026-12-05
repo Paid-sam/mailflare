@@ -1,4 +1,5 @@
 import en from "./en.json";
+import { getForcedLocale } from "./forced-locale";
 import { DEFAULT_LOCALE, locales } from "./locales";
 import type { Locale, Messages, PluralKey, TranslationKey } from "./types";
 
@@ -7,7 +8,7 @@ export const LOCALE_COOKIE = "mailflare-locale";
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 export function resolveLocale(value: unknown): Locale {
-	return typeof value === "string" && Object.hasOwn(locales, value) ? value as Locale : DEFAULT_LOCALE;
+	return getForcedLocale() ?? (typeof value === "string" && Object.hasOwn(locales, value) ? value as Locale : DEFAULT_LOCALE);
 }
 
 export function getDirection(locale: Locale): "ltr" | "rtl" {

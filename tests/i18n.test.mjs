@@ -35,6 +35,8 @@ async function bundleI18n(outfile, extraLocale = false) {
 				import { loadMessages } from "./src/lib/i18n/utils";
 				export * from "./src/lib/i18n/utils";
 				export * from "./src/lib/i18n/locales";
+				export * from "./src/lib/i18n/forced-locale";
+				export { getRequestLocale, isLocaleLockedServer } from "./src/lib/i18n/server";
 				function Probe() { return createElement("span", null, useLanguage().t("navigation.inbox")); }
 				export async function renderLanguage(locale) {
 					const initialMessages = await loadMessages(locale);
@@ -181,3 +183,51 @@ test("translations interpolate {vars}, keep unknown placeholders and default to 
 	assert.equal(i18n.createTranslator("pt-BR", await i18n.loadMessages("pt-BR"))("navigation.inbox", { count: 2 }), "Entrada");
 	assert.equal(i18n.getDirection("en"), "ltr");
 });
+
+async function withLocaleEnv(values, run) {
+	const names = ["FORCE_LOCALE", "NEXT_PUBLIC_FORCE_LOCALE"];
+	const saved = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+	try {
+		for (const name of names) {
+			if (name in values) process.env[name] = values[name];
+			else delete process.env[name];
+		}
+		return await run();
+	} finally {
+		for (const name of names) {
+			if (saved[name] === undefined) delete process.env[name];
+			else process.env[name] = saved[name];
+		}
+		globalThis.testLocaleCookie = undefined;
+	}
+}
+
+test("without a forced locale the cookie wins and the selector renders", async () => {
+	await withLocaleEnv({}, async () => {
+		globalThis.testLocaleCookie = "pt-BR";
+		assert.equal(i18n.getForcedLocale(), null);
+		assert.equal(i18n.isLocaleLocked(), false);
+		assert.equal(i18n.isLocaleLockedServer(), false);
+		assert.equal(i18n.resolveLocale("pt-BR"), "pt-BR");
+		assert.equal(await i18n.getRequestLocale(), "pt-BR");
+		assert.match(await i18n.renderLanguage("pt-BR"), /<select id=/);
+		assert.match(await i18n.renderLayout("pt-BR"), /<html lang="pt-BR"/);
+	});
+});
+
+for (const name of ["FORCE_LOCALE", "NEXT_PUBLIC_FORCE_LOCALE"]) {
+	test(`${name}=es overrides an English cookie and hides the selector`, async () => {
+		await withLocaleEnv({ [name]: " es " }, async () => {
+			globalThis.testLocaleCookie = "en";
+			assert.equal(i18n.getForcedLocale(), "es");
+			assert.equal(i18n.isLocaleLocked(), true);
+			assert.equal(i18n.isLocaleLockedServer(), true);
+			assert.equal(i18n.resolveLocale("en"), "es");
+			assert.equal(await i18n.getRequestLocale(), "es");
+			assert.equal((await i18n.renderLanguage("en")).includes("<select"), false);
+			const layout = await i18n.renderLayout("en");
+			assert.match(layout, /<html lang="es"/);
+			assert.equal(layout.includes("<select"), false);
+		});
+	});
+}

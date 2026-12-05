@@ -13,6 +13,11 @@ CF_TOKEN=your_api_token_with_zone_email_permissions
 # The Worker uses the AI binding in wrangler.jsonc. Override its chat/draft model if needed.
 # AI_MODEL=@cf/moonshotai/kimi-k2.5
 
+# Optional: lock the whole app to a supported locale (e.g. es). Language selectors are hidden.
+# Leave unset for the official behavior (user choice via cookie, default English).
+# FORCE_LOCALE=es
+# NEXT_PUBLIC_FORCE_LOCALE=es
+
 # Optional: send and receive through Resend or Amazon SES instead of Cloudflare.
 # These can also be entered in Admin > Domains; values saved there take precedence.
 # RESEND_API_KEY=re_...

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
 import { LanguageSelector } from "@/components/language-selector";
+import { isLocaleLocked } from "@/lib/i18n/forced-locale";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ForwardingEmailForm } from "./forwarding-email-form";
 import { MailboxSignatureForm } from "./mailbox-signature-form";
@@ -12,7 +13,8 @@ import type { AccountSettingsResponse } from "./types";
 import { loadAccountSettings } from "./utils";
 
 export function AccountSettings() {
-	const { t } = useLanguage();
+	const { t, localeLocked } = useLanguage();
+	const languageLocked = isLocaleLocked() || localeLocked;
 	const [user, setUser] = useState<AccountSettingsResponse["user"]>();
 	const [error, setError] = useState<string | null>(null);
 
@@ -91,10 +93,12 @@ export function AccountSettings() {
 					<p className="mt-1 text-sm text-neutral-500">{t("settings.account.generalDescription")}</p>
 				</div>
 				<div className="space-y-1 overflow-hidden rounded-3xl">
-					<div className="rounded-t-3xl rounded-b-lg bg-white p-6">
-						<h3 className="mb-3 text-lg font-semibold text-neutral-900">{t("language.label")}</h3>
-						<div className="max-w-xs [&>div]:px-0 [&_label]:sr-only"><LanguageSelector /></div>
-					</div>
+					{!languageLocked && (
+						<div className="rounded-t-3xl rounded-b-lg bg-white p-6">
+							<h3 className="mb-3 text-lg font-semibold text-neutral-900">{t("language.label")}</h3>
+							<div className="max-w-xs [&>div]:px-0 [&_label]:sr-only"><LanguageSelector /></div>
+						</div>
+					)}
 					<TimeZoneForm userId={user.id} initialTimeZone={user.timeZone} />
 				</div>
 			</section>

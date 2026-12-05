@@ -4,7 +4,7 @@ import { Providers } from "@/components/providers";
 import { isNodeRuntime } from "@/lib/runtime";
 import { LanguageProvider } from "@/components/language-provider";
 import { DEFAULT_LOCALE, getDirection } from "@/lib/i18n/utils";
-import { getRequestLocale, loadServerMessages } from "@/lib/i18n/server";
+import { getRequestLocale, isLocaleLockedServer, loadServerMessages } from "@/lib/i18n/server";
 import { sidebarBootstrapScript } from "@/components/sidebar-state-utils";
 import { themeBootstrapScript } from "@/components/theme-utils";
 import { getHomeBranding } from "./home-server-utils";
@@ -60,7 +60,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 				<link rel="icon" href="/api/branding/icon"></link>
 			</head>
 			<body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-				<LanguageProvider initialLocale={locale} initialMessages={messages}><Providers initialBranding={branding}>{children}</Providers></LanguageProvider>
+				<LanguageProvider initialLocale={locale} initialMessages={messages} localeLocked={isLocaleLockedServer()}><Providers initialBranding={branding}>{children}</Providers></LanguageProvider>
 			</body>
 		</html>
 	);
